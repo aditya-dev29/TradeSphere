@@ -25,7 +25,7 @@ const allowedOrigins = [
     "http://localhost:5174",
     "http://localhost:5173",
     "https://tradesphere-frontend-f786.onrender.com",
-    // Dashboard URL yahan add karenge
+    "https://tradesphere-dashboard-a8r3.onrender.com"
 ];
 
 app.use(cors({

@@ -1,0 +1,137 @@
+
+const { UserModel } = require("../model/UserModel");
+const bcrypt = require("bcryptjs");
+const { createSecretToken } = require("../utils/SecretToken");
+
+// SIGNUP
+module.exports.Signup = async (req, res) => {
+  try {
+    const { username, email, password } = req.body;
+
+    if (!username || !email || !password) {
+      return res.status(400).json({
+        message: "All fields are required"
+      });
+    }
+
+    const existingUser = await UserModel.findOne({ email });
+
+    if (existingUser) {
+      return res.status(409).json({
+        message: "User already exists"
+      });
+    }
+
+    const hashedPassword = await bcrypt.hash(password, 12);
+
+    const newUser = new UserModel({
+      username,
+      email,
+      password: hashedPassword
+    });
+
+    await newUser.save();
+
+    return res.status(201).json({
+      message: "User registered successfully!"
+    });
+
+  } catch (error) {
+    console.log(error);
+    return res.status(500).json({
+      message: "Signup failed"
+    });
+  }
+};
+
+
+// LOGIN
+module.exports.Login = async (req, res) => {
+  try {
+    const { email, password } = req.body;
+
+    if (!email || !password) {
+      return res.status(400).json({
+        message: "All fields are required"
+      });
+    }
+
+    const user = await UserModel.findOne({ email });
+
+    if (!user) {
+      return res.status(401).json({
+        message: "Incorrect email or password"
+      });
+    }
+
+    const auth = await bcrypt.compare(password, user.password);
+
+    if (!auth) {
+      return res.status(401).json({
+        message: "Incorrect email or password"
+      });
+    }
+
+    const token = createSecretToken(user._id);
+
+    return res.status(200).cookie("token", token, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "lax",
+      maxAge: 3 * 24 * 60 * 60 * 1000,
+      path: "/"
+    }).json({
+      message: "User logged in successfully",
+      success: true
+    });
+
+  } catch (error) {
+    console.log(error);
+    return res.status(500).json({
+      message: "Login failed"
+    });
+  }
+};
+
+
+// LOGOUT
+module.exports.Logout = (req, res) => {
+    res.clearCookie("token", {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === "production",
+        sameSite: "lax",
+        path: "/"
+    });
+
+    return res.status(200).json({
+        message: "Logged out successfully",
+        success: true
+    });
+};
+
+// GET CURRENT LOGGED-IN USER
+module.exports.GetCurrentUser = async (req, res) => {
+  try {
+    const user = await UserModel.findById(req.userId).select("-password");
+
+    if (!user) {
+      return res.status(404).json({
+        message: "User not found"
+      });
+    }
+
+    return res.status(200).json({
+      success: true,
+      user: {
+        username: user.username,
+        email: user.email
+      }
+    });
+
+  } catch (error) {
+    console.log(error);
+    return res.status(500).json({
+      message: "Unable to fetch user"
+    });
+  }
+};

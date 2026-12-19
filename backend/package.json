@@ -1,10 +1,12 @@
+
 {
   "name": "backend",
   "version": "1.0.0",
-  "description": "",
+  "description": "TradeSphere Backend",
   "main": "index.js",
   "scripts": {
-    "test": "nodemon index.js"
+    "start": "node index.js",
+    "dev": "nodemon index.js"
   },
   "author": "",
   "license": "ISC",

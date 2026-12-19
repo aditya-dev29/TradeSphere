@@ -2,6 +2,13 @@
 import React, { useState } from "react";
 import "./Login.css";
 
+const API_URL = (
+    import.meta.env.VITE_API_URL || "http://localhost:3002"
+).replace(/\/$/, "");
+
+const DASHBOARD_URL =
+    import.meta.env.VITE_DASHBOARD_URL || "http://localhost:5173";
+
 const Login = () => {
     const [formData, setFormData] = useState({
         email: "",
@@ -27,7 +34,7 @@ const Login = () => {
 
         try {
             const response = await fetch(
-                "http://localhost:3002/api/auth/login",
+                `${API_URL}/api/auth/login`,
                 {
                     method: "POST",
                     headers: {
@@ -45,7 +52,7 @@ const Login = () => {
             }
 
             if (data.success) {
-                window.location.href = "http://localhost:5173/";
+                window.location.href = DASHBOARD_URL;
             } else {
                 setMessage(data.message || "Login failed");
             }

@@ -3,6 +3,15 @@ const { UserModel } = require("../model/UserModel");
 const bcrypt = require("bcryptjs");
 const { createSecretToken } = require("../utils/SecretToken");
 
+// Common cookie configuration
+const cookieOptions = {
+  httpOnly: true,
+  secure: process.env.NODE_ENV === "production",
+  sameSite: "lax",
+  maxAge: 3 * 24 * 60 * 60 * 1000,
+  path: "/"
+};
+
 // SIGNUP
 module.exports.Signup = async (req, res) => {
   try {
@@ -14,7 +23,17 @@ module.exports.Signup = async (req, res) => {
       });
     }
 
-    const existingUser = await UserModel.findOne({ email });
+    if (password.length < 8) {
+      return res.status(400).json({
+        message: "Password must be at least 8 characters"
+      });
+    }
+
+    const normalizedEmail = email.trim().toLowerCase();
+
+    const existingUser = await UserModel.findOne({
+      email: normalizedEmail
+    });
 
     if (existingUser) {
       return res.status(409).json({
@@ -25,19 +44,21 @@ module.exports.Signup = async (req, res) => {
     const hashedPassword = await bcrypt.hash(password, 12);
 
     const newUser = new UserModel({
-      username,
-      email,
+      username: username.trim(),
+      email: normalizedEmail,
       password: hashedPassword
     });
 
     await newUser.save();
 
     return res.status(201).json({
-      message: "User registered successfully!"
+      message: "User registered successfully!",
+      success: true
     });
 
   } catch (error) {
-    console.log(error);
+    console.error("Signup error:", error);
+
     return res.status(500).json({
       message: "Signup failed"
     });
@@ -56,7 +77,11 @@ module.exports.Login = async (req, res) => {
       });
     }
 
-    const user = await UserModel.findOne({ email });
+    const normalizedEmail = email.trim().toLowerCase();
+
+    const user = await UserModel.findOne({
+      email: normalizedEmail
+    });
 
     if (!user) {
       return res.status(401).json({
@@ -74,19 +99,16 @@ module.exports.Login = async (req, res) => {
 
     const token = createSecretToken(user._id);
 
-    return res.status(200).cookie("token", token, {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
-      sameSite: "lax",
-      maxAge: 3 * 24 * 60 * 60 * 1000,
-      path: "/"
-    }).json({
-      message: "User logged in successfully",
-      success: true
-    });
+    return res.status(200)
+      .cookie("token", token, cookieOptions)
+      .json({
+        message: "User logged in successfully",
+        success: true
+      });
 
   } catch (error) {
-    console.log(error);
+    console.error("Login error:", error);
+
     return res.status(500).json({
       message: "Login failed"
     });
@@ -96,23 +118,26 @@ module.exports.Login = async (req, res) => {
 
 // LOGOUT
 module.exports.Logout = (req, res) => {
-    res.clearCookie("token", {
-        httpOnly: true,
-        secure: process.env.NODE_ENV === "production",
-        sameSite: "lax",
-        path: "/"
-    });
-
-    return res.status(200).json({
-        message: "Logged out successfully",
-        success: true
+  return res.status(200)
+    .clearCookie("token", {
+      httpOnly: cookieOptions.httpOnly,
+      secure: cookieOptions.secure,
+      sameSite: cookieOptions.sameSite,
+      path: cookieOptions.path
+    })
+    .json({
+      message: "Logged out successfully",
+      success: true
     });
 };
+
 
 // GET CURRENT LOGGED-IN USER
 module.exports.GetCurrentUser = async (req, res) => {
   try {
-    const user = await UserModel.findById(req.userId).select("-password");
+    const user = await UserModel
+      .findById(req.userId)
+      .select("-password");
 
     if (!user) {
       return res.status(404).json({
@@ -129,7 +154,8 @@ module.exports.GetCurrentUser = async (req, res) => {
     });
 
   } catch (error) {
-    console.log(error);
+    console.error("GetCurrentUser error:", error);
+
     return res.status(500).json({
       message: "Unable to fetch user"
     });

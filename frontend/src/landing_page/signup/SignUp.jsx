@@ -2,6 +2,10 @@
 import React, { useState } from "react";
 import "./SignUp.css";
 
+const API_URL = (
+    import.meta.env.VITE_API_URL || "http://localhost:3002"
+).replace(/\/$/, "");
+
 const SignUp = () => {
     const [formData, setFormData] = useState({
         username: "",
@@ -12,7 +16,6 @@ const SignUp = () => {
     const [message, setMessage] = useState("");
     const [loading, setLoading] = useState(false);
     const [success, setSuccess] = useState(false);
-    const [showPassword, setShowPassword] = useState(false);
 
     const handleChange = (e) => {
         setFormData({
@@ -30,7 +33,7 @@ const SignUp = () => {
 
         try {
             const response = await fetch(
-                "http://localhost:3002/api/auth/signup",
+                `${API_URL}/api/auth/signup`,
                 {
                     method: "POST",
                     headers: {
@@ -54,8 +57,6 @@ const SignUp = () => {
                 email: "",
                 password: ""
             });
-
-            setShowPassword(false);
 
         } catch (error) {
             setSuccess(false);
@@ -113,27 +114,16 @@ const SignUp = () => {
                         />
 
                         <label htmlFor="password">Password</label>
-
-                        <div className="password-field">
-                            <input
-                                type={showPassword ? "text" : "password"}
-                                id="password"
-                                name="password"
-                                placeholder="Create a password"
-                                value={formData.password}
-                                onChange={handleChange}
-                                minLength={8}
-                                required
-                            />
-
-                            <button
-                                type="button"
-                                className="toggle-password"
-                                onClick={() => setShowPassword(!showPassword)}
-                            >
-                                {showPassword ? "Hide" : "Show"}
-                            </button>
-                        </div>
+                        <input
+                            type="password"
+                            id="password"
+                            name="password"
+                            placeholder="Create a password"
+                            value={formData.password}
+                            onChange={handleChange}
+                            minLength={8}
+                            required
+                        />
 
                         {message && (
                             <p

@@ -4,10 +4,12 @@ const bcrypt = require("bcryptjs");
 const { createSecretToken } = require("../utils/SecretToken");
 
 // Common cookie configuration
+const isProduction = process.env.NODE_ENV === "production";
+
 const cookieOptions = {
   httpOnly: true,
-  secure: process.env.NODE_ENV === "production",
-  sameSite: "lax",
+  secure: isProduction,
+  sameSite: isProduction ? "none" : "lax",
   maxAge: 3 * 24 * 60 * 60 * 1000,
   path: "/"
 };
@@ -65,7 +67,6 @@ module.exports.Signup = async (req, res) => {
   }
 };
 
-
 // LOGIN
 module.exports.Login = async (req, res) => {
   try {
@@ -115,22 +116,15 @@ module.exports.Login = async (req, res) => {
   }
 };
 
-
 // LOGOUT
 module.exports.Logout = (req, res) => {
   return res.status(200)
-    .clearCookie("token", {
-      httpOnly: cookieOptions.httpOnly,
-      secure: cookieOptions.secure,
-      sameSite: cookieOptions.sameSite,
-      path: cookieOptions.path
-    })
+    .clearCookie("token", cookieOptions)
     .json({
       message: "Logged out successfully",
       success: true
     });
 };
-
 
 // GET CURRENT LOGGED-IN USER
 module.exports.GetCurrentUser = async (req, res) => {

@@ -1,6 +1,10 @@
 
 import React, { useState, useEffect } from "react";
 
+const API_URL = (
+  import.meta.env.VITE_API_URL || "http://localhost:3002"
+).replace(/\/$/, "");
+
 const Summary = () => {
   const [user, setUser] = useState(null);
 
@@ -8,7 +12,7 @@ const Summary = () => {
     const fetchUser = async () => {
       try {
         const response = await fetch(
-          "http://localhost:3002/api/auth/me",
+          `${API_URL}/api/auth/me`,
           {
             credentials: "include",
           }

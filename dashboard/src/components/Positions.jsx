@@ -1,18 +1,29 @@
+
 import React, { useState, useEffect } from "react";
 import axios from "axios";
 
-// import { positions } from "../data/data";
+// API URL for local and production
+const API_URL = (
+  import.meta.env.VITE_API_URL || "http://localhost:3002"
+).replace(/\/$/, "");
 
 const Positions = () => {
-
   const [allPositions, setallPositions] = useState([]);
 
   useEffect(() => {
-    axios.get("http://localhost:3002/allPositions").then((res) => {
-      console.log(res.data);
-      setallPositions(res.data);
-    });
-  });
+    axios
+      .get(`${API_URL}/allPositions`, {
+        withCredentials: true,
+      })
+      .then((res) => {
+        console.log(res.data);
+        setallPositions(res.data);
+      })
+      .catch((error) => {
+        console.error("Error fetching positions:", error);
+      });
+  }, []);
+
   return (
     <>
       <h3 className="title">Positions ({allPositions.length})</h3>

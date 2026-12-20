@@ -1,4 +1,13 @@
+
 import React, { useState, useEffect } from "react";
+
+const API_URL = (
+  import.meta.env.VITE_API_URL || "http://localhost:3002"
+).replace(/\/$/, "");
+
+const FRONTEND_URL =
+  import.meta.env.VITE_FRONTEND_URL ||
+  "http://localhost:5174";
 
 const ProtectedRoute = ({ children }) => {
   const [isAuthenticated, setIsAuthenticated] = useState(null);
@@ -7,7 +16,7 @@ const ProtectedRoute = ({ children }) => {
     const verifyUser = async () => {
       try {
         const response = await fetch(
-          "http://localhost:3002/api/auth/me",
+          `${API_URL}/api/auth/me`,
           { credentials: "include" }
         );
 
@@ -26,7 +35,7 @@ const ProtectedRoute = ({ children }) => {
   }
 
   if (!isAuthenticated) {
-    window.location.replace("http://localhost:5174/login");
+    window.location.replace(`${FRONTEND_URL}/login`);
     return null;
   }
 

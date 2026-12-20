@@ -1,20 +1,29 @@
+
 import React, { useState, useEffect } from "react";
 import axios from "axios";
 import VerticalGraph from "./VerticalGraph";
 
-// import { holdings } from "../data/data";
+// API URL for local and production
+const API_URL = (
+  import.meta.env.VITE_API_URL || "http://localhost:3002"
+).replace(/\/$/, "");
 
 const Holdings = () => {
   const [allHoldings, setAllHoldings] = useState([]);
 
   useEffect(() => {
-    axios.get("http://localhost:3002/allHoldings").then((res) => {
-      // console.log(res.data);
-      setAllHoldings(res.data);
-    });
+    axios
+      .get(`${API_URL}/allHoldings`, {
+        withCredentials: true,
+      })
+      .then((res) => {
+        setAllHoldings(res.data);
+      })
+      .catch((error) => {
+        console.error("Error fetching holdings:", error);
+      });
   }, []);
 
-  // const labels = ['January', 'February', 'March', 'April', 'May', 'June', 'July'];
   const labels = allHoldings.map((subArray) => subArray["name"]);
 
   const data = {
@@ -22,31 +31,15 @@ const Holdings = () => {
     datasets: [
       {
         label: "Stock Price",
-        data:  allHoldings.map((stock) => stock.price),
+        data: allHoldings.map((stock) => stock.price),
         backgroundColor: "rgba(255, 99, 132, 0.5)",
       },
     ],
   };
 
-  // export const data = {
-  //   labels,
-  //   datasets: [
-  // {
-  //   label: 'Dataset 1',
-  //   data: labels.map(() => faker.datatype.number({ min: 0, max: 1000 })),
-  //   backgroundColor: 'rgba(255, 99, 132, 0.5)',
-  // },
-  //     {
-  //       label: 'Dataset 2',
-  //       data: labels.map(() => faker.datatype.number({ min: 0, max: 1000 })),
-  //       backgroundColor: 'rgba(53, 162, 235, 0.5)',
-  //     },
-  //   ],
-  // };
-
   return (
     <>
-      <h3 className="title">Holdings ({ allHoldings.length})</h3>
+      <h3 className="title">Holdings ({allHoldings.length})</h3>
 
       <div className="order-table">
         <table>
@@ -92,17 +85,20 @@ const Holdings = () => {
           </h5>
           <p>Total investment</p>
         </div>
+
         <div className="col">
           <h5>
             31,428.<span>95</span>{" "}
           </h5>
           <p>Current value</p>
         </div>
+
         <div className="col">
           <h5>1,553.40 (+5.20%)</h5>
           <p>P&L</p>
         </div>
       </div>
+
       <VerticalGraph data={data} />
     </>
   );

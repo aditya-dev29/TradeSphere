@@ -2,6 +2,14 @@
 import React, { useState, useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
 
+const API_URL = (
+  import.meta.env.VITE_API_URL || "http://localhost:3002"
+).replace(/\/$/, "");
+
+const FRONTEND_URL =
+  import.meta.env.VITE_FRONTEND_URL ||
+  "http://localhost:5174";
+
 const Menu = () => {
   const [selectedMenu, setSelectedMenu] = useState(0);
   const [isProfileDropdownOpen, setIsProfileDropdownOpen] = useState(false);
@@ -23,7 +31,7 @@ const Menu = () => {
     const fetchUser = async () => {
       try {
         const response = await fetch(
-          "http://localhost:3002/api/auth/me",
+          `${API_URL}/api/auth/me`,
           {
             credentials: "include",
           }
@@ -36,7 +44,7 @@ const Menu = () => {
         const data = await response.json();
         setUser(data.user);
       } catch (error) {
-        console.error(error);
+        console.error("User fetch error:", error);
       }
     };
 
@@ -65,7 +73,7 @@ const Menu = () => {
   const handleLogout = async () => {
     try {
       const response = await fetch(
-        "http://localhost:3002/api/auth/logout",
+        `${API_URL}/api/auth/logout`,
         {
           method: "POST",
           credentials: "include",
@@ -76,9 +84,9 @@ const Menu = () => {
         throw new Error("Logout failed");
       }
 
-      window.location.href = "http://localhost:5174/login";
+      window.location.href = `${FRONTEND_URL}/login`;
     } catch (error) {
-      console.error(error);
+      console.error("Logout error:", error);
       alert("Unable to logout. Please try again.");
     }
   };
